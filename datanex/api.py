@@ -239,6 +239,46 @@ def health() -> dict:
     return {"status": "ok", "service": "datanex-api"}
 
 
+def _set_session_cookie(response: Response, token: str) -> None:
+    production = os.environ.get("DATANEX_ENV", "development").lower() == "production"
+    response.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=SESSION_HOURS * 60 * 60,
+        httponly=True,
+        secure=production,
+        samesite="none" if production else "lax",
+        path="/",
+    )
+
+
+@app.post("/api/auth/register", status_code=201)
+async def register(payload: dict[str, str], response: Response) -> dict:
+    name = payload.get("name", "")
+    email = payload.get("email", "")
+    password = payload.get("password", "")
+    organization = payload.get("organization", "")
+    industry = payload.get("industry", "")
+    if not all(isinstance(value, str) for value in (name, email, password, organization, industry)):
+        raise HTTPException(status_code=422, detail="Complete each account field with text.")
+    if len(name) > 120 or len(email) > 254 or len(organization) > 200:
+        raise HTTPException(status_code=422, detail="One or more account fields are too long.")
+    if industry not in SUPPORTED_INDUSTRIES:
+        raise HTTPException(status_code=422, detail="Choose Retail, Healthcare, or Manufacturing.")
+    created, message = storage.create_user(name, email, password, organization, industry, "Owner")
+    if not created:
+        status_code = 409 if "already exists" in message else 422
+        raise HTTPException(status_code=status_code, detail=message)
+    user = storage.authenticate(email, password)
+    if user is None:
+        raise HTTPException(status_code=500, detail="Account created, but sign-in could not be started. Please sign in.")
+    token = storage.create_api_session(user["id"], SESSION_HOURS)
+    if token is None:
+        raise HTTPException(status_code=500, detail="Account created, but a session could not be started. Please sign in.")
+    _set_session_cookie(response, token)
+    return {"user": user}
+
+
 @app.post("/api/auth/login")
 async def login(payload: dict[str, str], response: Response) -> dict:
     email = payload.get("email", "")
@@ -251,15 +291,7 @@ async def login(payload: dict[str, str], response: Response) -> dict:
     token = storage.create_api_session(user["id"], SESSION_HOURS)
     if token is None:
         raise HTTPException(status_code=401, detail="This account is unavailable. Try signing in again.")
-    response.set_cookie(
-        SESSION_COOKIE,
-        token,
-        max_age=SESSION_HOURS * 60 * 60,
-        httponly=True,
-        secure=os.environ.get("DATANEX_ENV", "development").lower() == "production",
-        samesite="lax",
-        path="/",
-    )
+    _set_session_cookie(response, token)
     return {"user": user}
 
 
@@ -271,7 +303,9 @@ def get_current_user(user: dict = Depends(_session_user)) -> dict:
 @app.post("/api/auth/logout")
 def logout(response: Response, token: str | None = Cookie(default=None, alias=SESSION_COOKIE)) -> dict:
     storage.revoke_api_session(token or "")
-    response.delete_cookie(SESSION_COOKIE, path="/", httponly=True, samesite="lax")
+    production = os.environ.get("DATANEX_ENV", "development").lower() == "production"
+    response.delete_cookie(SESSION_COOKIE, path="/", httponly=True,
+                           secure=production, samesite="none" if production else "lax")
     return {"ok": True}
 
 

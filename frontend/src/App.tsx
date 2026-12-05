@@ -12,8 +12,12 @@ function formatDate(value: string) {
 }
 
 function Login({ onLogin }: { onLogin: (user: User) => void }) {
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [organization, setOrganization] = useState("");
+  const [industry, setIndustry] = useState("Retail");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -22,7 +26,9 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
     setBusy(true);
     setError("");
     try {
-      const result = await api.login(email, password);
+      const result = mode === "register"
+        ? await api.register(name, email, password, organization, industry)
+        : await api.login(email, password);
       onLogin(result.user);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Sign in failed. Try again.");
@@ -41,17 +47,22 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
         <div className="story-tags"><span>Retail</span><span>Healthcare operations</span><span>Manufacturing</span></div>
       </section>
       <section className="login-card">
-        <div className="eyebrow">WELCOME BACK</div>
-        <h2>Sign in to DataNex</h2>
-        <p className="muted">Use the account you already use in your DataNex workspace.</p>
-        {import.meta.env.VITE_GITHUB_PAGES_PREVIEW === "true" && <div className="alert warning" role="status">GitHub Pages hosts this React frontend. Sign-in, uploads, chat, and other workspace features also need a separately hosted DataNex API. Set the VITE_API_BASE_URL repository variable after deploying the API.</div>}
+        <div className="eyebrow">{mode === "register" ? "GET STARTED" : "WELCOME BACK"}</div>
+        <h2>{mode === "register" ? "Create your account" : "Sign in to DataNex"}</h2>
+        <p className="muted">{mode === "register" ? "Create a workspace to start exploring your data." : "Use your DataNex workspace account."}</p>
+        {import.meta.env.VITE_GITHUB_PAGES_PREVIEW === "true" && <div className="alert warning" role="status">Account creation, sign-in, uploads, and chat need a separately hosted DataNex API. This GitHub Pages preview has no API URL configured yet. Set the VITE_API_BASE_URL repository variable after deploying the API.</div>}
         <form onSubmit={submit} className="form-stack">
+          {mode === "register" && <>
+            <label>Your name<input type="text" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} required /></label>
+            <label>Organization<input type="text" autoComplete="organization" value={organization} onChange={(event) => setOrganization(event.target.value)} maxLength={200} required /></label>
+            <label>Industry<select value={industry} onChange={(event) => setIndustry(event.target.value)}><option>Retail</option><option>Healthcare</option><option>Manufacturing</option></select></label>
+          </>}
           <label>Email address<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-          <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
+          <label>Password<input type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} minLength={mode === "register" ? 10 : undefined} required /></label>
           {error && <div className="alert error" role="alert">{error}</div>}
-          <button className="button primary full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+          <button className="button primary full" disabled={busy}>{busy ? (mode === "register" ? "Creating account..." : "Signing in...") : (mode === "register" ? "Create account" : "Sign in")}</button>
         </form>
-        <p className="small-note">Account creation and password recovery are not yet available in this React workspace.</p>
+        <p className="small-note">{mode === "register" ? "Use at least 10 characters for your password." : "Password recovery is not yet available in this React workspace."} <button className="text-button" type="button" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}>{mode === "register" ? "Already have an account? Sign in" : "New to DataNex? Create an account"}</button></p>
       </section>
     </main>
   );

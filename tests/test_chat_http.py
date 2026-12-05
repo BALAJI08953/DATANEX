@@ -56,7 +56,7 @@ class ChatHTTPIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.session = self.token
 
-    def request(self, path, method="GET", body=None, authenticated=True):
+    def request(self, path, method="GET", body=None, authenticated=True, return_cookie=False):
         headers = {}
         if authenticated: headers["Cookie"] = f"datanex_api_session={self.session}"
         data = None
@@ -66,8 +66,37 @@ class ChatHTTPIntegrationTests(unittest.TestCase):
             data = json.dumps(body).encode()
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=4)
         connection.request(method, path, body=data, headers=headers)
-        response = connection.getresponse(); result = response.read().decode(); connection.close()
+        response = connection.getresponse(); result = response.read().decode(); cookie = response.getheader("Set-Cookie"); connection.close()
+        if return_cookie:
+            return response.status, json.loads(result), cookie
         return response.status, json.loads(result)
+
+    def test_account_registration_creates_account_and_authenticated_session(self):
+        payload = {"name": "New Workspace", "email": "new-workspace@example.test", "password": "long-enough-password",
+                   "organization": "New Shop", "industry": "Retail", "role": "Owner"}
+        status, body, cookie = self.request("/api/auth/register", "POST", payload, authenticated=False, return_cookie=True)
+        self.assertEqual(status, 201)
+        self.assertEqual(body["user"]["email"], payload["email"])
+        self.assertIn("datanex_api_session=", cookie or "")
+        self.session = cookie.split(";", 1)[0].split("=", 1)[1]
+        status, current = self.request("/api/auth/me")
+        self.assertEqual(status, 200)
+        self.assertEqual(current["user"]["id"], body["user"]["id"])
+
+        status, duplicate = self.request("/api/auth/register", "POST", payload, authenticated=False)
+        self.assertEqual(status, 409)
+        self.assertIn("already exists", duplicate["detail"])
+
+    def test_account_registration_rejects_unsupported_industry_and_short_password(self):
+        payload = {"name": "Bad Workspace", "email": "bad-workspace@example.test", "password": "short",
+                   "organization": "Shop", "industry": "Finance"}
+        status, body = self.request("/api/auth/register", "POST", payload, authenticated=False)
+        self.assertEqual(status, 422)
+        self.assertIn("Choose Retail", body["detail"])
+        payload["industry"] = "Retail"
+        status, body = self.request("/api/auth/register", "POST", payload, authenticated=False)
+        self.assertEqual(status, 422)
+        self.assertIn("at least 10 characters", body["detail"])
 
     def test_chat_routes_end_to_end_through_http(self):
         status, context = self.request("/api/chat/context")

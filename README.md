@@ -26,11 +26,11 @@ Open `http://127.0.0.1:5173`. The Vite development server proxies `/api` calls t
 
 ### GitHub hosting
 
-This repository is hosted on GitHub. GitHub Pages can serve static frontend files, but DataNex also requires its FastAPI API and persistent database; those are not hosted by GitHub Pages. A live multi-user deployment needs a separate backend and persistent storage service.
+This repository is hosted on GitHub. GitHub Pages can serve static frontend files, but DataNex also requires its FastAPI API and persistent database; those are not hosted by GitHub Pages. To connect a Pages build, set the `VITE_API_BASE_URL` Actions variable to the public API URL and configure the API with `DATANEX_FRONTEND_ORIGINS=https://balaji08953.github.io`, `DATANEX_ENV=production`, HTTPS, and durable private storage. A live multi-user deployment needs a separate backend and persistent storage service.
 
 ### React + FastAPI workspace
 
-The React application is being built alongside Streamlit. It currently supports existing-account sign in, CSV/Excel upload, dataset listing/profile, Python-backed data quality and feature signals, a document workflow with live camera capture/OCR review/derived dataset import, and an industry-aware Chat Assistant. The assistant saves account-scoped conversations locally and uses deterministic Python calculations for supported data questions; no external LLM provider is configured. The Streamlit app remains available for account recovery, related-file joins, EDA, cleaning, industry insights, ML Workspace, Predictions, reports and other modules while they are migrated and verified.
+The React application supports account registration and sign in through FastAPI, CSV/Excel upload, dataset listing/profile, Python-backed data quality and feature signals, a document workflow with live camera capture/OCR review/derived dataset import, and an industry-aware Chat Assistant. The assistant saves account-scoped conversations locally and uses deterministic Python calculations for supported data questions; no external LLM provider is configured. Account creation, sign in, and workspace features require a running API. The Streamlit app remains available for account recovery, related-file joins, EDA, cleaning, industry insights, ML Workspace, Predictions, reports and other modules while they are migrated and verified.
 
 Start the API in a second terminal from the project root after activating `.venv`:
 
