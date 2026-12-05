@@ -26,6 +26,9 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
     setBusy(true);
     setError("");
     try {
+      if (import.meta.env.VITE_GITHUB_PAGES_PREVIEW === "true" && (import.meta.env.VITE_API_BASE_URL ?? "/api") === "/api") {
+        throw new Error(`${mode === "register" ? "Account creation" : "Sign in"} is unavailable until the public DataNex API is deployed and configured.`);
+      }
       const result = mode === "register"
         ? await api.register(name, email, password, organization, industry)
         : await api.login(email, password);
