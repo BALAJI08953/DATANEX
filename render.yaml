@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: datanex-api-balaji08953
+    runtime: python
+    plan: starter
+    region: singapore
+    buildCommand: pip install -r requirements-api.txt
+    startCommand: uvicorn datanex.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.13
+      - key: DATANEX_ENV
+        value: production
+      - key: DATANEX_DATA_DIR
+        value: /var/data
+      - key: DATANEX_FRONTEND_ORIGINS
+        value: https://balaji08953.github.io
+      - key: DATANEX_SHOW_DEV_RESET_LINK
+        value: "false"
+      - key: APP_BASE_URL
+        value: https://balaji08953.github.io/DATANEX
+    disk:
+      name: datanex-data
+      mountPath: /var/data
+      sizeGB: 1
