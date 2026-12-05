@@ -2,16 +2,31 @@
 
 DataNex is a local-first data intelligence workspace for retail, healthcare operations, and manufacturing. The repository contains a React frontend and FastAPI backend, plus a legacy Streamlit application for workflows that have not yet been migrated. User accounts, datasets, and chat conversations use a local SQLite database; keep that data private and out of Git.
 
-## Run locally
+## Run React + FastAPI locally
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer and Node.js. In one terminal, install and start the API from the repository root:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-streamlit run app.py
+$env:DATANEX_DATA_DIR = (Join-Path (Get-Location) "data")
+uvicorn datanex.api:app --host 127.0.0.1 --port 8002
 ```
+
+In a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. The Vite development server proxies `/api` calls to FastAPI on port 8002. The legacy Streamlit application (`streamlit run app.py`) remains available for features not yet migrated to React.
+
+### GitHub hosting
+
+This repository is hosted on GitHub. GitHub Pages can serve static frontend files, but DataNex also requires its FastAPI API and persistent database; those are not hosted by GitHub Pages. A live multi-user deployment needs a separate backend and persistent storage service.
 
 ### React + FastAPI workspace
 
