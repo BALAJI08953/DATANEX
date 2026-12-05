@@ -26,7 +26,7 @@ Open `http://127.0.0.1:5173`. The Vite development server proxies `/api` calls t
 
 ### GitHub hosting
 
-This repository is hosted on GitHub. GitHub Pages serves the React frontend; the FastAPI API and user database run separately. A Render Blueprint is provided in `render.yaml`; it uses a paid web service and a persistent disk so account data survives restarts. Review Render charges before creating the service. After deployment, set the GitHub Actions repository variable `VITE_API_BASE_URL` to the API URL ending in `/api`, then rerun **Deploy React frontend to GitHub Pages**. The API CORS origin is restricted to `https://balaji08953.github.io`.
+This repository is hosted on GitHub. GitHub Pages serves the React frontend; the FastAPI API and user database run separately. A self-managed Oracle Cloud Always Free VM deployment is documented in `deploy/oracle/README.md`. After deployment, set the GitHub Actions repository variable `VITE_API_BASE_URL` to the API URL ending in `/api`, then rerun **Deploy React frontend to GitHub Pages**. The API CORS origin is restricted to `https://balaji08953.github.io`.
 
 ### React + FastAPI workspace
 
