@@ -44,6 +44,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
         <div className="eyebrow">WELCOME BACK</div>
         <h2>Sign in to DataNex</h2>
         <p className="muted">Use the account you already use in your DataNex workspace.</p>
+        {import.meta.env.VITE_GITHUB_PAGES_PREVIEW === "true" && <div className="alert warning" role="status">GitHub Pages hosts this React frontend. Sign-in, uploads, chat, and other workspace features also need a separately hosted DataNex API. Set the VITE_API_BASE_URL repository variable after deploying the API.</div>}
         <form onSubmit={submit} className="form-stack">
           <label>Email address<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
           <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
