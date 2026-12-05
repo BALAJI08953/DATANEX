@@ -1,0 +1,12 @@
+.venv/
+.python/
+.uvcache/
+__pycache__/
+.streamlit/secrets.toml
+data/
+*.py[cod]
+frontend/node_modules/
+frontend/dist/
+frontend/.npm-cache/
+.tmp/
+*.tsbuildinfo

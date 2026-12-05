@@ -1,0 +1,1 @@
+"""DataNex shared application modules."""
